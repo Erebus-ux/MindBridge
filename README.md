@@ -23,8 +23,8 @@ mindbridge/
 |-------|-----------|
 | Frontend | React.js + Vite + Chart.js |
 | Backend | Flask (Python 3.10+) |
-| AI Engine | MentalRoBERTa (HuggingFace Transformers) |
-| Pattern Layer | BiLSTM (PyTorch) |
+| Emotion Engine | MentalRoBERTa + BiLSTM (PyTorch) |
+| Generative AI | BlenderBot (HuggingFace Seq2Seq) |
 | Database | MongoDB (via PyMongo) |
 | Styling | Tailwind CSS |
 
@@ -82,8 +82,8 @@ npm run dev
 ---
 
 ## 🧪 Features
-- 💬 Smart Triage Chatbot (Intent → Action routing)
-- 😟 Emotion Detection (anxiety / stress / depression / neutral)
+- 💬 Empathetic Generative AI Chatbot (Local BlenderBot Inference)
+- 😟 Emotion Detection (anxiety / stress / depression / sadness / neutral) with Heuristic Traumatic Override
 - 📊 Mood Trend Charts (Chart.js)
 - 🌬️ Breathing Exercise Tool
 - 📓 Encrypted Journal

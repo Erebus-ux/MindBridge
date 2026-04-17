@@ -7,6 +7,7 @@ const EMOTION_CONFIG = {
   anxiety:    { color: 'var(--anxiety)',    icon: '😰', label: 'Anxiety'    },
   stress:     { color: 'var(--stress)',     icon: '😤', label: 'Stress'     },
   depression: { color: 'var(--depression)', icon: '😔', label: 'Depression' },
+  sadness:    { color: '#5b8bed',           icon: '😢', label: 'Sadness'    },
 }
 
 function Message({ msg }) {
@@ -65,7 +66,7 @@ function Message({ msg }) {
 
 function NavigationPrompt({ emotion, route, onNavigate }) {
   if (!route) return null
-  const cfg = EMOTION_CONFIG[emotion]
+  const cfg = EMOTION_CONFIG[emotion] || EMOTION_CONFIG['neutral']
   const labels = {
     '/tools/breathing': '🌬️ Open Breathing Exercise',
     '/journal':         '📓 Open Journal',

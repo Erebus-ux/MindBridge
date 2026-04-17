@@ -46,5 +46,5 @@ def create_app():
 if __name__ == "__main__":
     app  = create_app()
     port = int(os.getenv("PORT", 5000))
-    print(f"🚀  MindBridge backend running on http://localhost:{port}")
+    print(f"[*] MindBridge backend running on http://localhost:{port}")
     app.run(host="0.0.0.0", port=port, debug=os.getenv("FLASK_DEBUG", "1") == "1")

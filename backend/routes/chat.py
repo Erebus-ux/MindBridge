@@ -92,7 +92,10 @@ def chat():
     if is_crisis:
         reply = CRISIS_RESPONSE
     else:
-        reply = random.choice(RESPONSES.get(emotion, RESPONSES["neutral"]))
+        # Import lazy to avoid cyclic issues, use our new Generative Engine
+        from ai.generator import ChatGenerator
+        generator = ChatGenerator.get_instance()
+        reply = generator.generate_reply(message, emotion)
 
     # ── log mood to MongoDB ───────────────────────────────────────────────────
     db = get_db()

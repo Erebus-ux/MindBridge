@@ -1,28 +1,45 @@
-from transformers import AutoTokenizer, AutoModelForSequenceClassification
+import sys
+import os
 
-model_name = "cardiffnlp/twitter-roberta-base-emotion"
+# Add backend directory to sys.path to import local AI modules
+sys.path.append(os.path.join(os.path.dirname(__file__), "backend"))
 
-print("Loading tokenizer...")
-tokenizer = AutoTokenizer.from_pretrained(model_name)
+from ai.predictor import EmotionPredictor
 
-print("Loading model...")
-model = AutoModelForSequenceClassification.from_pretrained(model_name)
+print("Loading your custom trained model...")
+predictor = EmotionPredictor.get_instance()
 
-print("✅ Model loaded successfully!")
+if predictor.loaded:
+    print(f"✅ Model loaded successfully! (Backend: {predictor.backend})")
+else:
+    print("⚠️ Custom weights not found. Using Rule-Based fallback.")
 
-import torch
+print("\n==================================")
+print("     Type a sentence to test      ")
+print("   Type 'quit' or 'exit' to stop ")
+print("==================================")
 
-text = "I feel very sad today"
-
-inputs = tokenizer(text, return_tensors="pt")
-
-outputs = model(**inputs) 
-
-predictions = torch.nn.functional.softmax(outputs.logits, dim=-1)
-
-labels = ["anger", "joy", "optimism", "sadness"]
-
-predicted_class = torch.argmax(predictions).item()
-
-print("Text:", text)
-print("Emotion:", labels[predicted_class])
+while True:
+    try:
+        text = input("\nEnter sentence: ")
+        if text.strip().lower() in ['quit', 'exit']:
+            print("Exiting...")
+            break
+            
+        if not text.strip():
+            continue
+            
+        # Your custom predictor handles everything and returns the 5 categories
+        result = predictor.predict(text)
+        
+        print(f"-> Predicted Category: {result['emotion'].upper()}")
+        print(f"-> Confidence Score:   {result['confidence']:.2f}")
+        
+        if result['is_crisis']:
+            print("-> ⚠️ CRISIS DETECTED")
+        
+    except KeyboardInterrupt:
+        print("\nExiting...")
+        break
+    except Exception as e:
+        print(f"Error: {e}")

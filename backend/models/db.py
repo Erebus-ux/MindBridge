@@ -14,9 +14,9 @@ def get_db():
         _client = MongoClient(uri, serverSelectionTimeoutMS=5000)
         try:
             _client.admin.command("ping")
-            print("✅  MongoDB connected")
+            print("[*] MongoDB connected")
         except ConnectionFailure:
-            print("❌  MongoDB connection failed — check MONGO_URI in .env")
+            print("[!] MongoDB connection failed — check MONGO_URI in .env")
             raise
         _db = _client.get_default_database()
     return _db

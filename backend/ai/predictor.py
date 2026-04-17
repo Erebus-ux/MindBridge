@@ -211,6 +211,16 @@ class EmotionPredictor:
             emotion = self.label_map.get(str(idx), "neutral")
             confidence = float(probs[idx])
 
+        # Empathetic Traumatic Override
+        t_lower = text.lower()
+        if emotion == "neutral":
+            if any(kw in t_lower for kw in ["bully", "bullied", "harass", "abuse", "hit me", "attack"]):
+                emotion = "sadness"
+                confidence = 0.85
+            elif any(kw in t_lower for kw in ["fail", "failed", "fired", "lost", "dumped"]):
+                emotion = "sadness"
+                confidence = 0.80
+
         if is_crisis:
             emotion = "depression"
 
