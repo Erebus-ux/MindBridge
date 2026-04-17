@@ -1,0 +1,154 @@
+/* ─── MindBridge Global Styles ──────────────────────────────────────────────── */
+
+:root {
+  --bg:          #0f1117;
+  --bg-card:     #171b26;
+  --bg-elevated: #1e2333;
+  --border:      #2a2f42;
+  --accent:      #7c9cff;
+  --accent-soft: #4a5f99;
+  --neutral:     #94a3b8;
+  --anxiety:     #f59e42;
+  --stress:      #60c8a0;
+  --depression:  #e05c7a;
+  --text:        #e8eaf0;
+  --text-muted:  #64748b;
+  --radius:      12px;
+  --radius-lg:   20px;
+  --shadow:      0 8px 32px rgba(0,0,0,0.4);
+  --font-display: 'DM Serif Display', serif;
+  --font-body:    'DM Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background:  var(--bg);
+  color:       var(--text);
+  min-height:  100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── typography ─────────────────────────────────────────────────────────────── */
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); }
+h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
+h3 { font-size: 1.2rem; }
+p  { color: var(--neutral); }
+
+/* ── scrollbar ───────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── utility ─────────────────────────────────────────────────────────────────── */
+.card {
+  background:    var(--bg-card);
+  border:        1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding:       1.5rem;
+  box-shadow:    var(--shadow);
+}
+
+.btn {
+  display:         inline-flex;
+  align-items:     center;
+  gap:             0.5rem;
+  padding:         0.6rem 1.4rem;
+  border:          none;
+  border-radius:   var(--radius);
+  font-family:     var(--font-body);
+  font-weight:     500;
+  font-size:       0.9rem;
+  cursor:          pointer;
+  transition:      all 0.2s ease;
+}
+.btn-primary {
+  background: var(--accent);
+  color:      #0f1117;
+}
+.btn-primary:hover { background: #9ab5ff; transform: translateY(-1px); }
+
+.btn-ghost {
+  background: transparent;
+  color:      var(--accent);
+  border:     1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--bg-elevated); }
+
+.badge {
+  display:       inline-block;
+  padding:       0.2rem 0.8rem;
+  border-radius: 999px;
+  font-size:     0.75rem;
+  font-weight:   600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.badge-neutral    { background: rgba(148,163,184,0.15); color: var(--neutral);    }
+.badge-anxiety    { background: rgba(245,158,66,0.15);  color: var(--anxiety);    }
+.badge-stress     { background: rgba(96,200,160,0.15);  color: var(--stress);     }
+.badge-depression { background: rgba(224,92,122,0.15);  color: var(--depression); }
+
+input, textarea {
+  width:         100%;
+  background:    var(--bg-elevated);
+  border:        1px solid var(--border);
+  border-radius: var(--radius);
+  color:         var(--text);
+  font-family:   var(--font-body);
+  font-size:     0.95rem;
+  padding:       0.75rem 1rem;
+  outline:       none;
+  transition:    border-color 0.2s;
+  resize:        none;
+}
+input:focus, textarea:focus { border-color: var(--accent); }
+
+/* ── layout ──────────────────────────────────────────────────────────────────── */
+.app-shell {
+  display:   flex;
+  min-height: 100vh;
+}
+.sidebar {
+  width:           240px;
+  background:      var(--bg-card);
+  border-right:    1px solid var(--border);
+  display:         flex;
+  flex-direction:  column;
+  padding:         1.5rem 1rem;
+  position:        fixed;
+  top:             0;
+  left:            0;
+  height:          100vh;
+  overflow-y:      auto;
+}
+.main-content {
+  margin-left: 240px;
+  flex:        1;
+  padding:     2rem;
+  max-width:   900px;
+}
+
+/* ── animations ──────────────────────────────────────────────────────────────── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+.fade-up { animation: fadeUp 0.4s ease both; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.5; }
+}
+.pulse { animation: pulse 2s ease-in-out infinite; }
+
+/* ── responsive ──────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .sidebar       { display: none; }
+  .main-content  { margin-left: 0; padding: 1rem; }
+}

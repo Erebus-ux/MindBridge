@@ -1,0 +1,9 @@
+{
+  "model_type": "roberta_bilstm",
+  "model_name": "roberta-base",
+  "max_len": 128,
+  "hidden_dim": 256,
+  "num_layers": 1,
+  "dropout": 0.3,
+  "num_classes": 5
+}
