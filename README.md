@@ -21,12 +21,14 @@ mindbridge/
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | React.js + Vite + Chart.js |
+| Frontend | React.js + Vite + Framer Motion |
+| Icons | Lucide React |
 | Backend | Flask (Python 3.10+) |
 | Emotion Engine | MentalRoBERTa + BiLSTM (PyTorch) |
 | Generative AI | BlenderBot (HuggingFace Seq2Seq) |
 | Database | MongoDB (via PyMongo) |
-| Styling | Tailwind CSS |
+| Path Tracking | Custom Activity Logger |
+| Styling | Glassmorphism (Vanilla CSS + Tailwind) |
 
 ---
 
@@ -82,13 +84,15 @@ npm run dev
 ---
 
 ## 🧪 Features
-- 💬 Empathetic Generative AI Chatbot (Local BlenderBot Inference)
-- 😟 Emotion Detection (anxiety / stress / depression / sadness / neutral) with Heuristic Traumatic Override
-- 📊 Mood Trend Charts (Chart.js)
-- 🌬️ Breathing Exercise Tool
-- 📓 Encrypted Journal
-- 🆘 Crisis Alert System
-- 🔐 JWT Auth + bcrypt encryption
+- 💬 **Empathetic AI Chatbot**: Local BlenderBot inference with conversational memory.
+- 😟 **Emotion Detection**: MentalRoBERTa engine for nuanced emotional analysis.
+- 📊 **Weekly Reports**: Deep analysis of stability and dominant emotional patterns.
+- 🎮 **Zenith Arcade**: Classic games (2048, Snake, Runner) reimagined for focus.
+- 🧠 **Personalized Navigation**: Smart suggestions based on your activity.
+- 🌬️ **Breathing Tool**: Interactive exercises for stress management.
+- 📓 **Encrypted Journal**: Secure space for personal reflection.
+- 🆘 **Crisis Support**: Immediate trigger detection and resource access.
+- 🎨 **Zenith UI**: Premium glassmorphic design with NeuralNoise aesthetics.
 
 ---
 
@@ -96,10 +100,15 @@ npm run dev
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/chat` | Send message, get emotion + response |
+| POST | `/api/chat` | Send message, get response |
+| GET | `/api/chat/history` | Retrieve recent conversation history |
 | POST | `/api/auth/register` | Register user |
 | POST | `/api/auth/login` | Login, get JWT token |
 | GET | `/api/mood/history` | Get past mood logs |
+| GET | `/api/mood/weekly-report` | Aggregated analysis of last 7 days |
+| POST | `/api/activity/log` | Track page views/game plays |
+| GET | `/api/activity/suggestions` | Get personalized navigation items |
+| POST/GET | `/api/activity/scores` | Manage high scores for Arcade |
 | POST | `/api/journal` | Save encrypted journal entry |
 | GET | `/api/journal` | Retrieve journal entries |
 
