@@ -1,7 +1,9 @@
+import React, { Component } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './hooks/useAuth'
 import { ThemeProvider } from './hooks/useTheme'
 import Sidebar       from './components/layout/Sidebar'
+import { useActivityTracker } from './hooks/useActivityTracker'
 import AuthPage      from './pages/AuthPage'
 import ChatPage      from './pages/ChatPage'
 import DashboardPage from './pages/DashboardPage'
@@ -12,14 +14,41 @@ import LandingPage   from './pages/LandingPage'
 import WeeklyReportPage from './pages/WeeklyReportPage'
 import PlayPage         from './pages/PlayPage'
 import ThemeToggle   from './components/ui/ThemeToggle'
-
-
-
 import { NeuralNoise } from './components/ui/neural-noise'
 
+// --- Simple Error Boundary ---
+class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+  componentDidCatch(error, errorInfo) {
+    console.error("App Crash:", error, errorInfo);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{ padding: '2rem', textAlign: 'center', background: '#0a0a0a', color: '#ff4444', height: '100vh' }}>
+          <h1>Something went wrong.</h1>
+          <p>{this.state.error?.message}</p>
+          <button onClick={() => window.location.reload()} style={{ padding: '0.5rem 1rem', marginTop: '1rem', cursor: 'pointer' }}>
+            Reload Application
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+// Moved outside to avoid re-declaration
 function ProtectedLayout() {
   const { token } = useAuth()
   useActivityTracker() // Track page views
+  
   if (!token) return <Navigate to="/welcome" replace />
 
   return (
@@ -42,28 +71,29 @@ function ProtectedLayout() {
   )
 }
 
-export default function App() {
-  return (
-    <ThemeProvider>
-      <AuthProvider>
-        <div style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', zIndex: 9999 }}>
-          <ThemeToggle />
-        </div>
-        <Routes>
-
-          <Route path="/welcome" element={<LandingPage />} />
-          <Route path="/auth"    element={<AuthPageWrapper />} />
-          <Route path="/*"       element={<ProtectedLayout />} />
-        </Routes>
-
-
-      </AuthProvider>
-    </ThemeProvider>
-  )
-}
-
 function AuthPageWrapper() {
   const { token } = useAuth()
   if (token) return <Navigate to="/" replace />
   return <AuthPage />
+}
+
+export default function App() {
+  console.log('App Rendering');
+  
+  return (
+    <ErrorBoundary>
+      <ThemeProvider>
+        <AuthProvider>
+          <div style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', zIndex: 9999 }}>
+            <ThemeToggle />
+          </div>
+          <Routes>
+            <Route path="/welcome" element={<LandingPage />} />
+            <Route path="/auth"    element={<AuthPageWrapper />} />
+            <Route path="/*"       element={<ProtectedLayout />} />
+          </Routes>
+        </AuthProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
+  )
 }

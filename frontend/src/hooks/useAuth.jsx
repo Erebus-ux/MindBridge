@@ -8,7 +8,7 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem('mb_token'))
   const [loading, setLoading] = useState(false)
 
-  // attach token to every axios request
+  // attach token to every axios request and handle 401s
   useEffect(() => {
     if (token) {
       axios.defaults.headers.common['Authorization'] = `Bearer ${token}`
@@ -17,6 +17,20 @@ export function AuthProvider({ children }) {
     } else {
       delete axios.defaults.headers.common['Authorization']
     }
+
+    // Interceptor to handle unauthorized access
+    const interceptor = axios.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error.response?.status === 401) {
+          logout()
+          window.location.href = '/auth'
+        }
+        return Promise.reject(error)
+      }
+    )
+
+    return () => axios.interceptors.response.eject(interceptor)
   }, [token])
 
   const login = async (email, password) => {

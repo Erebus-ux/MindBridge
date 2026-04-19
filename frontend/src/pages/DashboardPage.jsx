@@ -12,6 +12,7 @@ import axios from 'axios'
 import { useAuth } from '../hooks/useAuth'
 import { useActivityTracker } from '../hooks/useActivityTracker'
 import SuggestionsPanel from '../components/dashboard/SuggestionsPanel'
+import { Zap } from 'lucide-react'
 
 ChartJS.register(
   CategoryScale, LinearScale, PointElement,
@@ -75,9 +76,11 @@ export default function DashboardPage() {
     fetchData()
   }, [])
 
-  const emotions = Object.keys(summary)
-  const totalSessions = Object.values(summary).reduce((a, b) => a + b, 0)
-  const dominantMood = emotions.sort((a, b) => (summary[b] || 0) - (summary[a] || 0))[0] || 'neutral'
+  const emotions = summary ? Object.keys(summary) : []
+  const totalSessions = summary ? Object.values(summary).reduce((a, b) => a + b, 0) : 0
+  const dominantMood = (emotions && emotions.length > 0) 
+    ? emotions.sort((a, b) => (summary[b] || 0) - (summary[a] || 0))[0] 
+    : 'neutral'
 
   // ── charts ────────────────────────────────────────────────────────────────
   const lineData = {
@@ -181,7 +184,13 @@ export default function DashboardPage() {
             style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '1rem 1.5rem' }}
           >
             <Zap size={18} />
-            <span>Resume: {lastActive.item.replace('/','').charAt(0).toUpperCase() + lastActive.item.replace('/','').slice(1)}</span>
+            <span>
+              Resume: {
+                lastActive.item === '/' 
+                  ? 'Dashboard' 
+                  : lastActive.item.replace('/','').charAt(0).toUpperCase() + lastActive.item.replace('/','').slice(2)
+              }
+            </span>
           </motion.button>
         )}
       </motion.header>

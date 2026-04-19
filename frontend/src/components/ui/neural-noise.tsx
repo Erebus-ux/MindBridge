@@ -1,40 +1,30 @@
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 /**
  * NeuralNoise component - A WebGL-based dynamic background effect.
- * @param {Object} props
- * @param {Array<number>} props.color - RGB normalized colors [r, g, b] (0 to 1)
- * @param {number} props.opacity - Background opacity
- * @param {number} props.speed - Animation speed
+ * Optimized for React lifecycle management to prevent memory leaks and crashes.
  */
 export function NeuralNoise({ color = [0.23, 0.51, 0.96], opacity = 0.5, speed = 0.0005 }) {
   const canvasRef = useRef(null);
-  const pointer = { x: 0, y: 0, tX: 0, tY: 0 };
-  let gl;
-  let uniforms;
+  const glRef = useRef(null);
+  const programRef = useRef(null);
+  const uniformsRef = useRef({});
+  const rafIdRef = useRef(null);
+  const pointerRef = useRef({ x: 0, y: 0, tX: 0, tY: 0 });
 
   useEffect(() => {
-    gl = initShader();
-    if (!gl) return;
-    const cleanupEvents = setupEvents();
-    resizeCanvas();
-    const resizeListener = () => resizeCanvas();
-    window.addEventListener('resize', resizeListener);
-    
-    // Set initial uniforms
-    if (uniforms) {
-      gl.uniform3f(uniforms.u_color, color[0], color[1], color[2]);
-      gl.uniform1f(uniforms.u_speed, speed);
-    }
-    
-    render();
-    return () => {
-      window.removeEventListener('resize', resizeListener);
-      cleanupEvents();
-    };
-  }, [color, speed]);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-  function initShader() {
+    // Initialize WebGL
+    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if (!gl) {
+      console.error('WebGL not supported');
+      return;
+    }
+    glRef.current = gl;
+
+    // Shader sources
     const vsSource = `
       precision mediump float;
       varying vec2 vUv;
@@ -87,111 +77,93 @@ export function NeuralNoise({ color = [0.23, 0.51, 0.96], opacity = 0.5, speed =
         gl_FragColor = vec4(col, noise);
       }
     `;
-    
-    const canvasEl = canvasRef.current;
-    if (!canvasEl) return null;
-    
-    gl = canvasEl.getContext('webgl') || canvasEl.getContext('experimental-webgl');
-    if (!gl) {
-      console.error('WebGL not supported');
-      return null;
-    }
-    
-    const vertexShader = createShader(gl, vsSource, gl.VERTEX_SHADER);
-    const fragmentShader = createShader(gl, fsSource, gl.FRAGMENT_SHADER);
-    const shaderProgram = createProgram(gl, vertexShader, fragmentShader);
-    if (!shaderProgram) return null;
-    
-    uniforms = getUniforms(gl, shaderProgram);
-    const vertices = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
-    const vertexBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, vertexBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
-    
-    gl.useProgram(shaderProgram);
-    const positionLocation = gl.getAttribLocation(shaderProgram, 'a_position');
-    gl.enableVertexAttribArray(positionLocation);
-    gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
-    
-    return gl;
-  }
 
-  function createShader(gl, source, type) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      console.error('Shader compile error:', gl.getShaderInfoLog(shader));
-      gl.deleteShader(shader);
-      return null;
-    }
-    return shader;
-  }
+    // Create program
+    const vs = gl.createShader(gl.VERTEX_SHADER);
+    gl.shaderSource(vs, vsSource);
+    gl.compileShader(vs);
+    const fs = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(fs, fsSource);
+    gl.compileShader(fs);
 
-  function createProgram(gl, vs, fs) {
     const program = gl.createProgram();
     gl.attachShader(program, vs);
     gl.attachShader(program, fs);
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-      console.error('Program link error:', gl.getProgramInfoLog(program));
-      return null;
-    }
-    return program;
-  }
+    programRef.current = program;
 
-  function getUniforms(gl, program) {
+    // Get uniforms
+    const names = ['u_time', 'u_ratio', 'u_pointer_position', 'u_color', 'u_speed'];
     const uniforms = {};
-    const uniformCount = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
-    for (let i = 0; i < uniformCount; i++) {
-      const uniformName = gl.getActiveUniform(program, i).name;
-      uniforms[uniformName] = gl.getUniformLocation(program, uniformName);
-    }
-    return uniforms;
-  }
+    names.forEach(name => {
+      uniforms[name] = gl.getUniformLocation(program, name);
+    });
+    uniformsRef.current = uniforms;
 
-  function render() {
-    if (!gl || !uniforms) return;
-    const currentTime = performance.now();
-    pointer.x += (pointer.tX - pointer.x) * 0.2;
-    pointer.y += (pointer.tY - pointer.y) * 0.2;
-    gl.uniform1f(uniforms.u_time, currentTime);
-    gl.uniform2f(uniforms.u_pointer_position, pointer.x / window.innerWidth, 1 - pointer.y / window.innerHeight);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    requestAnimationFrame(render);
-  }
+    // Buffer
+    const vertices = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
 
-  function resizeCanvas() {
-    const canvasEl = canvasRef.current;
-    if (!canvasEl) return;
-    const devicePixelRatio = Math.min(window.devicePixelRatio, 2);
-    canvasEl.width = window.innerWidth * devicePixelRatio;
-    canvasEl.height = window.innerHeight * devicePixelRatio;
-    if (uniforms && uniforms.u_ratio) {
-      gl.uniform1f(uniforms.u_ratio, canvasEl.width / canvasEl.height);
-    }
-    gl.viewport(0, 0, canvasEl.width, canvasEl.height);
-  }
+    const pos = gl.getAttribLocation(program, 'a_position');
+    gl.enableVertexAttribArray(pos);
+    gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
 
-  function setupEvents() {
-    const updateMousePosition = (x, y) => {
-      pointer.tX = x;
-      pointer.tY = y;
+    // Initial state
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      gl.viewport(0, 0, canvas.width, canvas.height);
     };
-    const pointermove = (e) => updateMousePosition(e.clientX, e.clientY);
-    const touchmove = (e) => {
-      if (e.targetTouches[0]) updateMousePosition(e.targetTouches[0].clientX, e.targetTouches[0].clientY);
+
+    const updatePointer = (e) => {
+      pointerRef.current.tX = e.clientX || (e.touches && e.touches[0].clientX) || 0;
+      pointerRef.current.tY = e.clientY || (e.touches && e.touches[0].clientY) || 0;
     };
-    const click = (e) => updateMousePosition(e.clientX, e.clientY);
-    window.addEventListener('pointermove', pointermove);
-    window.addEventListener('touchmove', touchmove);
-    window.addEventListener('click', click);
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('pointermove', updatePointer);
+    resize();
+
+    // Render loop
+    const render = (time) => {
+      const gl = glRef.current;
+      const program = programRef.current;
+      const uniforms = uniformsRef.current;
+      const p = pointerRef.current;
+
+      if (!gl || !program) return;
+
+      gl.useProgram(program);
+      
+      // Update pointer smoothing
+      p.x += (p.tX - p.x) * 0.1;
+      p.y += (p.tY - p.y) * 0.1;
+
+      gl.uniform1f(uniforms.u_time, time);
+      gl.uniform1f(uniforms.u_ratio, canvas.width / canvas.height);
+      gl.uniform2f(uniforms.u_pointer_position, p.x / window.innerWidth, 1 - p.y / window.innerHeight);
+      gl.uniform3f(uniforms.u_color, color[0], color[1], color[2]);
+      gl.uniform1f(uniforms.u_speed, speed);
+
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      rafIdRef.current = requestAnimationFrame(render);
+    };
+
+    rafIdRef.current = requestAnimationFrame(render);
+
     return () => {
-      window.removeEventListener('pointermove', pointermove);
-      window.removeEventListener('touchmove', touchmove);
-      window.removeEventListener('click', click);
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', updatePointer);
+      cancelAnimationFrame(rafIdRef.current);
+      gl.deleteProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      gl.deleteBuffer(buffer);
     };
-  }
+  }, [color, speed]);
 
   return (
     <canvas

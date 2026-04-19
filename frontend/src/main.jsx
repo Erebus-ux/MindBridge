@@ -5,12 +5,17 @@ import { Provider as BalancerProvider } from 'react-wrap-balancer'
 import App from './App'
 import './styles/global.css'
 
-ReactDOM.createRoot(document.getElementById('root')).render(
-  <React.StrictMode>
+console.log('--- MindBridge Initializing ---');
+
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  console.error('Failed to find the root element!');
+} else {
+  ReactDOM.createRoot(rootElement).render(
     <BrowserRouter>
       <BalancerProvider>
         <App />
       </BalancerProvider>
     </BrowserRouter>
-  </React.StrictMode>
-)
+  );
+}
