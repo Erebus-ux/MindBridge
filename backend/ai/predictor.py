@@ -13,7 +13,7 @@ import os
 
 import torch
 import torch.nn as nn
-from transformers import AutoTokenizer, AutoModel
+from transformers import AutoTokenizer, AutoModel, pipeline
 
 AI_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_DIR = os.path.join(AI_DIR, "models")
@@ -97,6 +97,7 @@ class EmotionPredictor:
         self.config = {}
         self.backend = None
         self.loaded = False
+        self.nli_classifier = None
         self._load()
 
     @classmethod
@@ -106,6 +107,8 @@ class EmotionPredictor:
         return cls._instance
 
     def _load(self):
+        self._load_nli()
+
         hybrid_cfg = os.path.join(MODEL_DIR, "hybrid_config.json")
         hybrid_w = os.path.join(MODEL_DIR, "hybrid_model.pt")
         tok_dir = os.path.join(MODEL_DIR, "tokenizer")
@@ -123,6 +126,20 @@ class EmotionPredictor:
 
         print("Model files not found — using rule-based fallback.")
         self.loaded = False
+
+    def _load_nli(self):
+        try:
+            print("Loading NLI Zero-Shot Classifier for Semantic Defaults...")
+            # We use a tiny but capable mnli model to prevent high memory overhead
+            self.nli_classifier = pipeline(
+                "zero-shot-classification", 
+                model="valhalla/distilbart-mnli-12-1", 
+                device=0 if torch.cuda.is_available() else -1
+            )
+            print("NLI Classifier loaded successfully.")
+        except Exception as e:
+            print(f"Error loading NLI classifier: {e}")
+            self.nli_classifier = None
 
     def _load_hybrid(self, cfg_path, weights_path, tok_dir, label_path):
         with open(cfg_path, encoding="utf-8") as f:
@@ -173,24 +190,98 @@ class EmotionPredictor:
         print(f"EmotionPredictor loaded (legacy BiLSTM) on {DEVICE.type.upper()}")
 
     def _rule_based(self, text: str) -> tuple[str, float]:
-        t = text.lower()
-        if any(kw in t for kw in CRISIS_KEYWORDS):
-            return "depression", 0.95
-        if any(kw in t for kw in ["anxious", "panic", "worry", "fear", "dread"]):
-            return "anxiety", 0.80
-        if any(kw in t for kw in ["stress", "pressure", "burnout", "exhausted"]):
-            return "stress", 0.80
-        if any(kw in t for kw in ["depress", "hopeless", "worthless", "empty"]):
-            return "depression", 0.80
-        if any(kw in t for kw in ["grief", "heartbroken", "crying", "i miss them"]):
-            return "sadness", 0.75
-        return "neutral", 0.90
+        if not getattr(self, "nli_classifier", None):
+            t = text.lower()
+            if any(kw in t for kw in CRISIS_KEYWORDS):
+                return "depression", 0.95
+            return "neutral", 0.90
+            
+        labels = [
+            "self-harm or suicide", 
+            "feeling sad or heartbroken", 
+            "feeling anxious or panicked", 
+            "feeling stressed or pressured", 
+            "feeling neutral or okay"
+        ]
+        
+        result = self.nli_classifier(text, candidate_labels=labels)
+        top_label = result["labels"][0]
+        top_score = result["scores"][0]
+        
+        if top_label == "self-harm or suicide" and top_score > 0.6:
+            return "depression", round(top_score, 4)
+        elif top_label == "feeling anxious or panicked" and top_score > 0.5:
+            return "anxiety", round(top_score, 4)
+        elif top_label == "feeling stressed or pressured" and top_score > 0.5:
+            return "stress", round(top_score, 4)
+        elif top_label == "feeling sad or heartbroken" and top_score > 0.5:
+            return "sadness", round(top_score, 4)
+            
+        return "neutral", round(top_score, 4)
+
+    def _semantic_overrides(self, text: str, emotion: str, confidence: float, emotions_probs: dict):
+        if not getattr(self, "nli_classifier", None):
+            is_crisis = any(kw in text.lower() for kw in CRISIS_KEYWORDS)
+            if is_crisis:
+                emotion = "depression"
+                emotions_probs["depression"] = max(0.95, emotions_probs.get("depression", 0.0))
+            return emotion, confidence, emotions_probs, is_crisis
+
+        labels = [
+            "self-harm, dying, or suicide",
+            "being bullied, abused, or attacked",
+            "experiencing grief, heartbreak, or failure",
+            "feeling highly anxious, panicked, or restless",
+            "feeling extremely stressed, burnt out, or overwhelmed",
+            "feeling apathetic, unmotivated, or a bit down",
+            "feeling normal or okay"
+        ]
+        res = self.nli_classifier(text, candidate_labels=labels)
+        top_label = res["labels"][0]
+        top_score = float(res["scores"][0])
+        
+        is_crisis = False
+        
+        # Immediate Crisis Check
+        if res["labels"][0] == "self-harm, dying, or suicide" and top_score > 0.6:
+            is_crisis = True
+            emotion = "depression"
+            confidence = max(0.95, confidence)
+            emotions_probs["depression"] = confidence
+        elif top_score > 0.6:
+            # Traumatic / Bullying Override (mostly mapped to sadness)
+            if top_label in ["being bullied, abused, or attacked", "experiencing grief, heartbreak, or failure"]:
+                if emotion == "neutral":
+                    emotion = "sadness"
+                    confidence = max(0.85, confidence)
+                    emotions_probs["sadness"] = confidence
+            # Apathy / Mild Depression mapped to sadness
+            elif top_label == "feeling apathetic, unmotivated, or a bit down":
+                if emotion == "depression":
+                    emotion = "sadness"
+                    confidence = max(0.80, confidence)
+                    emotions_probs["sadness"] = confidence
+            # Anxiety and Stress mapping
+            elif top_label == "feeling highly anxious, panicked, or restless":
+                if emotion in ["neutral", "depression"] or top_score > 0.8:
+                    emotion = "anxiety"
+                    confidence = max(0.85, confidence)
+                    emotions_probs["anxiety"] = confidence
+            elif top_label == "feeling extremely stressed, burnt out, or overwhelmed":
+                if emotion in ["neutral", "depression"] or top_score > 0.8:
+                    emotion = "stress"
+                    confidence = max(0.85, confidence)
+                    emotions_probs["stress"] = confidence
+
+        return emotion, confidence, emotions_probs, is_crisis
 
     def predict(self, text: str) -> dict:
-        is_crisis = any(kw in text.lower() for kw in CRISIS_KEYWORDS)
-
+        emotions_probs = {"neutral": 0.0, "anxiety": 0.0, "stress": 0.0, "depression": 0.0, "sadness": 0.0}
+        
         if not self.loaded:
             emotion, confidence = self._rule_based(text)
+            emotions_probs[emotion] = confidence
+            is_crisis = any(kw in text.lower() for kw in CRISIS_KEYWORDS)
         else:
             max_len = self.config.get("max_len", 128)
             enc = self.tokenizer(
@@ -205,29 +296,28 @@ class EmotionPredictor:
                     enc["input_ids"].to(DEVICE),
                     enc["attention_mask"].to(DEVICE),
                 )
-                probs = torch.softmax(logits, dim=1).cpu().numpy()[0]
+                probs = torch.sigmoid(logits).cpu().numpy()[0]
                 idx = int(probs.argmax())
 
             emotion = self.label_map.get(str(idx), "neutral")
             confidence = float(probs[idx])
+            
+            for i, p in enumerate(probs):
+                lbl = self.label_map.get(str(i), "neutral")
+                emotions_probs[lbl] = float(p)
 
-        # Empathetic Traumatic Override
-        t_lower = text.lower()
-        if emotion == "neutral":
-            if any(kw in t_lower for kw in ["bully", "bullied", "harass", "abuse", "hit me", "attack"]):
-                emotion = "sadness"
-                confidence = 0.85
-            elif any(kw in t_lower for kw in ["fail", "failed", "fired", "lost", "dumped"]):
-                emotion = "sadness"
-                confidence = 0.80
+            is_crisis = False
 
-        if is_crisis:
-            emotion = "depression"
+        emotion, confidence, emotions_probs, is_crisis_nli = self._semantic_overrides(
+            text, emotion, confidence, emotions_probs
+        )
+        is_crisis = is_crisis or is_crisis_nli
 
         nav = EMOTION_ACTIONS.get(emotion, EMOTION_ACTIONS["neutral"])
         return {
             "emotion": emotion,
             "confidence": round(confidence, 4),
+            "emotions": {k: round(v, 4) for k, v in emotions_probs.items()},
             "is_crisis": is_crisis,
             "action": nav["action"],
             "route": nav["route"],

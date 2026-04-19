@@ -1,3 +1,6 @@
+import { motion } from 'framer-motion'
+import { AlertTriangle, Phone, ExternalLink, Heart, MessageSquare } from 'lucide-react'
+
 export default function CrisisPage() {
   const RESOURCES = [
     {
@@ -38,105 +41,111 @@ export default function CrisisPage() {
   ]
 
   const SELF_HELP = [
-    { icon: '🌬️', title: 'Breathing Exercise',    desc: 'Use our guided breathing tool to calm your body right now.',     route: '/tools/breathing' },
-    { icon: '📓', title: 'Write It Out',           desc: 'Journaling can help process difficult emotions safely.',          route: '/journal' },
-    { icon: '💬', title: 'Talk to MindBridge',    desc: 'Our AI is here to listen without judgment, anytime.',             route: '/chat' },
+    { icon: '🌬️', title: 'Breathing Circle',    desc: 'Guided breathing to anchor your nervous system.',     route: '/tools/breathing' },
+    { icon: '📓', title: 'Safe Reflection',    desc: 'Externalize thoughts in your private journal.',          route: '/journal' },
+    { icon: '💬', title: 'Open Dialogue',     desc: 'MindBridge AI is always here to listen.',             route: '/chat' },
   ]
 
   return (
-    <div className="fade-up" style={{ maxWidth: '700px' }}>
-      {/* urgent banner */}
-      <div style={{
-        background:   'rgba(224,92,122,0.1)',
-        border:       '1px solid var(--depression)',
-        borderRadius: 'var(--radius-lg)',
-        padding:      '1.25rem 1.5rem',
-        marginBottom: '2rem',
+    <motion.div 
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      style={{ maxWidth: '800px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '2.5rem' }}
+    >
+      <header>
+        <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem' }}>Support Hub</h1>
+        <p style={{ fontSize: '1.1rem', color: 'var(--text-muted)' }}>You're taking a brave step by being here. We're here for you.</p>
+      </header>
+
+      {/* Urgent Warning */}
+      <div className="zenith-card zenith-glass" style={{ 
+        background: 'rgba(239, 68, 68, 0.08)', 
+        borderColor: 'rgba(239, 68, 68, 0.3)',
+        padding: '2rem' 
       }}>
-        <h2 style={{ color: 'var(--depression)', marginBottom: '0.5rem' }}>
-          🆘 You Are Not Alone
-        </h2>
-        <p style={{ color: 'var(--text)', fontSize: '0.95rem', lineHeight: 1.7 }}>
-          If you are in immediate danger, please call <strong>112</strong> (India Emergency) right now.
-          If you're having thoughts of suicide or self-harm, please reach out to one of the helplines below.
-          Help is real, and people care about you.
-        </p>
+        <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'flex-start' }}>
+          <div style={{ background: 'var(--depression)', color: 'white', padding: '0.8rem', borderRadius: '12px' }}>
+            <AlertTriangle size={28} />
+          </div>
+          <div>
+            <h2 style={{ fontSize: '1.4rem', color: 'var(--depression)', marginBottom: '0.75rem' }}>Immediate Assistance</h2>
+            <p style={{ fontSize: '1rem', lineHeight: 1.6, color: 'var(--text)' }}>
+              If you are in immediate danger, please dial <strong>112</strong> immediately.
+              For specialized mental health emergencies, the listed helplines provide qualified, sensitive support.
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* helplines */}
-      <h3 style={{ marginBottom: '1rem' }}>📞 Crisis Helplines (India)</h3>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '2rem' }}>
-        {RESOURCES.map(r => (
-          <div key={r.name} className="card" style={{ padding: '1rem 1.25rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem' }}>
+      {/* Helplines List */}
+      <section>
+        <h3 style={{ fontSize: '1.2rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <Phone size={18} className="text-accent" /> Professional Helplines
+        </h3>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+          {RESOURCES.map((r, idx) => (
+            <motion.div 
+              key={r.name}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: idx * 0.05 }}
+              className="zenith-card zenith-glass" 
+              style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.5rem' }}
+            >
               <div>
-                <div style={{ fontWeight: 600, fontSize: '0.95rem' }}>{r.name}</div>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
-                  {r.hours}
-                </div>
-                <div style={{ fontSize: '0.82rem', color: 'var(--neutral)', marginTop: '0.4rem' }}>
-                  {r.desc}
-                </div>
+                <div style={{ fontWeight: 800, fontSize: '1.1rem', marginBottom: '0.25rem' }}>{r.name}</div>
+                <div className="badge badge-accent" style={{ marginBottom: '0.75rem' }}>{r.hours}</div>
+                <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', maxWidth: '450px' }}>{r.desc}</p>
               </div>
               <a
-                href={r.type === 'whatsapp'
-                  ? `https://wa.me/91${r.number.replace(/[^0-9]/g, '')}`
-                  : `tel:${r.number}`}
-                style={{
-                  display:      'inline-flex',
-                  alignItems:   'center',
-                  gap:          '0.4rem',
-                  background:   r.type === 'whatsapp' ? '#25D366' : 'var(--accent)',
-                  color:        '#0f1117',
-                  border:       'none',
-                  borderRadius: 'var(--radius)',
-                  padding:      '0.6rem 1rem',
-                  fontWeight:   600,
-                  fontSize:     '0.82rem',
-                  textDecoration: 'none',
-                  flexShrink:   0,
-                  whiteSpace:   'nowrap',
+                href={r.type === 'whatsapp' ? `https://wa.me/91${r.number.replace(/[^0-9]/g, '')}` : `tel:${r.number}`}
+                className="zenith-btn zenith-btn-primary"
+                style={{ 
+                  textDecoration: 'none', 
+                  display: 'flex', 
+                  alignItems: 'center', 
+                  gap: '0.6rem',
+                  padding: '1rem 1.5rem',
+                  fontSize: '0.95rem'
                 }}
               >
-                {r.type === 'whatsapp' ? '💬' : '📞'} {r.number}
+                {r.type === 'whatsapp' ? <MessageSquare size={18} /> : <Phone size={18} />}
+                {r.number}
               </a>
-            </div>
-          </div>
-        ))}
-      </div>
+            </motion.div>
+          ))}
+        </div>
+      </section>
 
-      {/* self help right now */}
-      <h3 style={{ marginBottom: '1rem' }}>🧘 While You Wait — Help Yourself Right Now</h3>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
-        {SELF_HELP.map(s => (
-          <a key={s.title} href={s.route}
-            style={{
-              background:    'var(--bg-card)',
-              border:        '1px solid var(--border)',
-              borderRadius:  'var(--radius-lg)',
-              padding:       '1.25rem',
-              textDecoration: 'none',
-              display:       'block',
-              transition:    'border-color 0.2s',
-            }}
-            onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--accent)'}
-            onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}
-          >
-            <div style={{ fontSize: '1.8rem', marginBottom: '0.6rem' }}>{s.icon}</div>
-            <div style={{ fontWeight: 600, color: 'var(--text)', fontSize: '0.9rem' }}>{s.title}</div>
-            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: '0.3rem', lineHeight: 1.5 }}>{s.desc}</div>
-          </a>
-        ))}
-      </div>
+      {/* Quick Acts */}
+      <section>
+        <h3 style={{ fontSize: '1.2rem', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+          <Heart size={18} className="text-accent" /> Self-Stability Tools
+        </h3>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1.5rem' }}>
+          {SELF_HELP.map(s => (
+            <motion.a 
+              key={s.title} 
+              href={s.route}
+              whileHover={{ y: -5 }}
+              className="zenith-card zenith-glass"
+              style={{ padding: '1.5rem', textDecoration: 'none', textAlign: 'center' }}
+            >
+              <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>{s.icon}</div>
+              <div style={{ fontWeight: 800, color: 'var(--text)', fontSize: '1.1rem', marginBottom: '0.5rem' }}>{s.title}</div>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>{s.desc}</p>
+            </motion.a>
+          ))}
+        </div>
+      </section>
 
-      {/* safety reminder */}
-      <div className="card" style={{ borderColor: 'var(--accent-soft)' }}>
-        <p style={{ fontSize: '0.85rem', lineHeight: 1.8, color: 'var(--text)' }}>
-          💙 <strong>Remember:</strong> What you're feeling right now is temporary, even when it doesn't feel that way.
-          Reaching out takes courage. You deserve support. MindBridge is here to help, but it's not a substitute
-          for professional care — please contact a helpline or trusted person if you are in crisis.
+      {/* Reassurance */}
+      <div className="zenith-card zenith-glass" style={{ textAlign: 'center', background: 'var(--accent-soft)', border: '1px solid var(--accent)', padding: '2rem' }}>
+        <p style={{ fontSize: '1rem', lineHeight: 1.8, color: 'var(--text)', fontStyle: 'italic' }}>
+          "This moment of distress is a storm passing through. It does not define the landscape of your life. 
+          Reaching out is an act of extreme strength, not weakness. Keep going."
         </p>
       </div>
-    </div>
+    </motion.div>
   )
 }
