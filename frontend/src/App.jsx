@@ -49,7 +49,7 @@ function ProtectedLayout() {
   const { token } = useAuth()
   useActivityTracker() // Track page views
   
-  if (!token) return <Navigate to="/welcome" replace />
+  if (!token) return <Navigate to="/" replace />
 
   return (
     <div className="app-shell relative overflow-hidden">
@@ -57,14 +57,14 @@ function ProtectedLayout() {
       <Sidebar />
       <main className="main-content relative z-10">
         <Routes>
-          <Route path="/"                 element={<DashboardPage />} />
+          <Route path="/dashboard"         element={<DashboardPage />} />
           <Route path="/chat"             element={<ChatPage />} />
           <Route path="/journal"          element={<JournalPage />} />
           <Route path="/report"           element={<WeeklyReportPage />} />
           <Route path="/tools/breathing"  element={<BreathingPage />} />
           <Route path="/play"             element={<PlayPage />} />
           <Route path="/crisis"           element={<CrisisPage />} />
-          <Route path="*"                 element={<Navigate to="/" replace />} />
+          <Route path="*"                 element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>
     </div>
@@ -73,7 +73,7 @@ function ProtectedLayout() {
 
 function AuthPageWrapper() {
   const { token } = useAuth()
-  if (token) return <Navigate to="/" replace />
+  if (token) return <Navigate to="/dashboard" replace />
   return <AuthPage />
 }
 
@@ -88,7 +88,7 @@ export default function App() {
             <ThemeToggle />
           </div>
           <Routes>
-            <Route path="/welcome" element={<LandingPage />} />
+            <Route path="/"        element={<LandingPage />} />
             <Route path="/auth"    element={<AuthPageWrapper />} />
             <Route path="/*"       element={<ProtectedLayout />} />
           </Routes>

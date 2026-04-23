@@ -112,7 +112,7 @@ const LandingPage = () => {
         >
           {token ? (
             <button 
-              onClick={() => navigate('/')} 
+              onClick={() => navigate('/dashboard')} 
               className="btn btn-primary px-8 py-4 text-lg"
             >
               Go to Dashboard <ArrowRight className="w-5 h-5" />

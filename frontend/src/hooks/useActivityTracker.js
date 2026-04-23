@@ -9,7 +9,7 @@ export function useActivityTracker() {
 
   // Track page views automatically
   useEffect(() => {
-    if (token && location.pathname !== '/welcome' && location.pathname !== '/auth') {
+    if (token && location.pathname !== '/' && location.pathname !== '/auth') {
       logActivity('page_view', location.pathname)
     }
   }, [location.pathname, token])

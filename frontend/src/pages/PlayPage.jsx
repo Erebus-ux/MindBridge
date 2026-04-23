@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion'
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { LayoutGrid, Gamepad2, MousePointer2, Trophy, X, ChevronRight } from 'lucide-react'
 import GlassSnake from '../components/games/GlassSnake'
 import NeonRunner from '../components/games/NeonRunner'

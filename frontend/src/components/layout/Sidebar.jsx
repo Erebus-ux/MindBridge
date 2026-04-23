@@ -7,7 +7,7 @@ import ThemeToggle from '../ui/ThemeToggle'
 import { Sparkles } from 'lucide-react'
 
 const NAV = [
-  { to: '/',                label: 'Dashboard',     icon: '📊' },
+  { to: '/dashboard',       label: 'Dashboard',     icon: '📊' },
   { to: '/chat',            label: 'AI Chat',       icon: '💬' },
   { to: '/journal',         label: 'Mood Journal',  icon: '📓' },
   { to: '/report',          label: 'Weekly Report', icon: '📅' },

@@ -29,6 +29,7 @@ const EMOTION_COLORS = {
 const SHORTCUTS = [
   { to: '/chat',            icon: '💬', label: 'Start Chat',     desc: 'Talk to AI' },
   { to: '/journal',         icon: '📓', label: 'Write Journal',  desc: 'Express ideas' },
+  { to: '/play',            icon: '🎮', label: 'Arcade',         desc: 'Zenith Games' },
   { to: '/tools/breathing', icon: '🌬️', label: 'Breathe',        desc: 'Calm down' },
   { to: '/crisis',          icon: '🆘', label: 'Support',        desc: 'Get help' },
 ]
@@ -186,9 +187,9 @@ export default function DashboardPage() {
             <Zap size={18} />
             <span>
               Resume: {
-                lastActive.item === '/' 
+                lastActive.item === '/dashboard' 
                   ? 'Dashboard' 
-                  : lastActive.item.replace('/','').charAt(0).toUpperCase() + lastActive.item.replace('/','').slice(2)
+                  : lastActive.item.replace('/','').charAt(0).toUpperCase() + lastActive.item.replace('/','').slice(1)
               }
             </span>
           </motion.button>
