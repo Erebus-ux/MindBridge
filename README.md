@@ -96,6 +96,45 @@ npm run dev
 
 ---
 
+## 🖼️ Visual Showcase
+
+### 🏠 Homepage & Landing
+<p align="center">
+  <img src="assets/screenshots/start_page_1.png" width="45%" alt="Landing Page 1" />
+  <img src="assets/screenshots/start_page_4.png" width="45%" alt="Landing Page 2" />
+</p>
+
+### 📊 Dashboard & Analytics
+<p align="center">
+  <img src="assets/screenshots/dashboard.png" width="90%" alt="Dashboard" />
+</p>
+
+### 💬 AI Chat & Support
+<p align="center">
+  <img src="assets/screenshots/chat_page.png" width="45%" alt="AI Chat" />
+  <img src="assets/screenshots/crisis_page.png" width="45%" alt="Crisis Support" />
+</p>
+
+### 🎮 Zenith Arcade 
+<p align="center">
+  <img src="assets/screenshots/game_1.png" width="45%" alt="Game 1" />
+  <img src="assets/screenshots/game_section_2.png" width="45%" alt="Game Section" />
+</p>
+
+### 🌬️ Wellness Tools
+<p align="center">
+  <img src="assets/screenshots/breathing_exercise.png" width="45%" alt="Breathing Tool" />
+  <img src="assets/screenshots/mood_journal.png" width="45%" alt="Mood Journal" />
+</p>
+
+### 📅 Weekly Reports
+<p align="center">
+  <img src="assets/screenshots/weekly_report_page_1.png" width="45%" alt="Weekly Report 1" />
+  <img src="assets/screenshots/weekly_report_page_2.png" width="45%" alt="Weekly Report 2" />
+</p>
+
+---
+
 ## 🗂️ API Endpoints
 
 | Method | Endpoint | Description |
